@@ -1,6 +1,6 @@
 # AuraCore Package & Catalog Specification
 
-## 1. Canonical Package Formats (`.apkg` / `.aurabundle`)
+## 1. Canonical Package Format (`.apkg`)
 
 AuraSprout distributes user-space Python and hybrid applications using `.apkg` archives (ZIP or gzip-compressed tar archives verified strictly for path-traversal safety before extraction) conforming to [`../schemas/app.manifest.schema.json`](../schemas/app.manifest.schema.json).
 
@@ -47,13 +47,13 @@ On local machines and shared SMB/NFS roots, **AuraSprout** uses a deterministic 
         └── <masId>/<token>/     # Fenced write staging directories before atomic swap
 ```
 
-User-local application installs reside strictly under user-writable directories (`%LOCALAPPDATA%\AuraSprout` on Windows; `~/.local/share/aurasprout` or `~/.aurasprout` on POSIX) requiring zero OS administrator privileges.
+User-local application installs reside strictly under user-writable directories (`$AURASPROUT_HOME`, `%LOCALAPPDATA%\AuraSprout` on Windows, `~/Library/Application Support/aurasprout` on macOS, or `$XDG_DATA_HOME/aurasprout` / `~/.local/share/aurasprout` on Linux) requiring zero OS administrator privileges.
 
 ---
 
 ## 3. Unified Application Catalog (`catalog.schema.json`)
 
-The catalog unifies static web portals (`catalog.json` + generated static HTML), attached HTTP/REST AuraSeed/AuraSprout catalogs (`catalogs.json`), shared-filesystem channel folders (`<channel>/<appId>.manifest.json`), and AuraGrid `CatalogChannelReconciler` entries under [`../schemas/catalog.schema.json`](../schemas/catalog.schema.json).
+The catalog unifies static web portals (`catalog.json` + generated static HTML), attached HTTP/REST AuraSprout catalogs (`catalogs.json`), shared-filesystem channel folders (`<channel>/<appId>.manifest.json`), and AuraGrid `CatalogChannelReconciler` entries under [`../schemas/catalog.schema.json`](../schemas/catalog.schema.json).
 
 Supported release channels: `stable`, `preview`, `canary`, `nightly`.
 Supported delta optimizations: `wheelhousePath` and `deltaFromVersion` for incremental offline upgrades.

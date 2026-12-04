@@ -1,18 +1,18 @@
 # CLAUDE.md — `auragrid-api`
 
 ## Role & Scope
-`C:\projects\auracore\auragrid-api` is the **canonical contract repository** for the AuraCore ecosystem (`auragrid`, `auragrid-py`, `auraseed`, `aurasprout`).
+`C:\projects\auracore\auragrid-api` is the **canonical contract repository** for the AuraCore ecosystem (`auragrid`, `auragrid-py`, `aurasprout`).
 
 This repository contains **ZERO runtime business logic, HTTP servers, network clients, or database code**. It holds only:
-- `schemas/` — 5 canonical JSON Schema (Draft-07) contract files, mirrored in `src/auragrid_api/schemas/` (10 JSON Schemas bundled across repo and wheel package):
+- `schemas/` — 5 canonical JSON Schema (Draft-07) contract files, mirrored in `src/auragrid_api/schemas/` for wheel distribution:
   - `app.manifest.schema.json`
   - `service-descriptor.schema.json`
   - `catalog.schema.json`
   - `lease-collaboration.schema.json`
   - `ops-telemetry.schema.json`
-- `openapi/` — 2 OpenAPI 3.1 specifications (`ipc-bridge.openapi.json`, `aurasprout-management.openapi.json`), mirrored in `src/auragrid_api/openapi/`.
+- `openapi/` — Canonical OpenAPI 3.1 specification (`ipc-bridge.openapi.json`), mirrored in `src/auragrid_api/openapi/`.
 - `docs/` — Canonical wire & packaging protocol specifications.
-- `fixtures/wire_vectors/` — 7 golden JSON test vector files (`app_manifest.json`, `service_descriptor.json`, `catalog_manifest.json`, `lease_collaboration_vectors.json`, `ipc_bridge_vectors.json`, `management_vectors.json`, `ops_telemetry_vectors.json`), mirrored in `src/auragrid_api/fixtures/wire_vectors/` and validated by `tests/test_schemas_and_vectors.py`.
+- `fixtures/wire_vectors/` — 6 golden JSON test vector files (`app_manifest.json`, `service_descriptor.json`, `catalog_manifest.json`, `lease_collaboration_vectors.json`, `ipc_bridge_vectors.json`, `ops_telemetry_vectors.json`), mirrored in `src/auragrid_api/fixtures/wire_vectors/` and validated by `tests/test_schemas_and_vectors.py`.
 - `src/auragrid_api/__init__.py` — Read-only path and JSON loader helpers (`get_schema_path`, `get_openapi_path`, `get_fixture_path`).
 
 ## Invariants

@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-__version__ = "4.3.0"
+__version__ = "4.4.0"
 
 _PACKAGE_DIR = Path(__file__).resolve().parent
 _REPO_ROOT = _PACKAGE_DIR.parent.parent

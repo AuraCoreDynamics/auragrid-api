@@ -72,21 +72,43 @@
     },
     "executionRuntime": {
       "type": "string",
-      "enum": ["Python", "Container", "CSharp", "PowerShell", "Wasm"],
+      "enum": ["Python", "Container", "CSharp", "PowerShell", "Wasm", "WrappedTask"],
       "description": "Execution harness used to run a MAS or GUI entrypoint."
     },
     "executableDefinition": {
-      "type": "object",
-      "required": ["context", "entryCommand"],
-      "additionalProperties": false,
-      "properties": {
-        "context": { "$ref": "#/definitions/executionRuntime" },
-        "entryCommand": { "type": "string", "minLength": 1 },
-        "arguments": { "type": "string" },
-        "workingDirectory": { "type": "string" },
-        "timeoutSeconds": { "type": "integer", "minimum": 1 },
-        "managedVenv": { "type": "string" }
-      }
+      "oneOf": [
+        {
+          "type": "object",
+          "required": ["context", "entryCommand"],
+          "additionalProperties": false,
+          "properties": {
+            "context": { "$ref": "#/definitions/executionRuntime" },
+            "entryCommand": { "type": "string", "minLength": 1 },
+            "arguments": { "type": "string" },
+            "workingDirectory": { "type": "string" },
+            "timeoutSeconds": { "type": "integer", "minimum": 1 },
+            "managedVenv": { "type": "string" }
+          }
+        },
+        {
+          "type": "object",
+          "required": ["runtime", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "runtime": { "$ref": "#/definitions/executionRuntime" },
+            "path": { "type": "string", "minLength": 1 },
+            "workingDirectory": { "type": "string" },
+            "typeName": { "type": "string" },
+            "arguments": { "type": "string" },
+            "environment": {
+              "type": "object",
+              "additionalProperties": { "type": "string" }
+            },
+            "timeout": { "type": "string" },
+            "pythonExecutable": { "type": "string" }
+          }
+        }
+      ]
     },
     "guiEntryPoint": {
       "type": "object",
@@ -134,9 +156,21 @@
       "additionalProperties": false,
       "properties": {
         "scriptPath": { "type": "string" },
+        "workingDirectory": { "type": "string" },
         "arguments": { "type": "string" },
         "pythonExecutable": { "type": "string", "default": "python" },
-        "managedVenv": { "type": "string" }
+        "environment": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "managedVenv": { "type": "string" },
+        "managedVenvName": { "type": "string" },
+        "requiredPackages": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "requirementsFile": { "type": "string" },
+        "condaEnvironmentFile": { "type": "string" }
       }
     },
     "containerMasConfig": {
@@ -144,9 +178,18 @@
       "additionalProperties": false,
       "properties": {
         "image": { "type": "string", "minLength": 1 },
-        "command": { "type": "string" },
+        "containerName": { "type": "string" },
+        "command": {
+          "type": ["string", "array"],
+          "items": { "type": "string" }
+        },
         "args": { "type": "array", "items": { "type": "string" } },
+        "extraArgs": { "type": "string" },
         "ports": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        },
+        "volumes": {
           "type": "object",
           "additionalProperties": { "type": "string" }
         },
@@ -163,7 +206,11 @@
       "additionalProperties": false,
       "properties": {
         "assemblyPath": { "type": "string", "minLength": 1 },
-        "typeName": { "type": "string", "minLength": 1 }
+        "typeName": { "type": "string", "minLength": 1 },
+        "environment": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
       }
     },
     "powerShellMasConfig": {
@@ -171,7 +218,12 @@
       "additionalProperties": false,
       "properties": {
         "scriptPath": { "type": "string", "minLength": 1 },
-        "arguments": { "type": "string" }
+        "workingDirectory": { "type": "string" },
+        "arguments": { "type": "string" },
+        "environment": {
+          "type": "object",
+          "additionalProperties": { "type": "string" }
+        }
       }
     },
     "masDefinition": {
@@ -207,8 +259,8 @@
         "remoting": { "$ref": "#/definitions/remotingConfig" },
         "pythonConfig": { "$ref": "#/definitions/pythonMasConfig" },
         "containerConfig": { "$ref": "#/definitions/containerMasConfig" },
-        "cSharpConfig": { "$ref": "#/definitions/csharpMasConfig" },
         "csharpConfig": { "$ref": "#/definitions/csharpMasConfig" },
+        "cSharpConfig": { "$ref": "#/definitions/csharpMasConfig" },
         "powerShellConfig": { "$ref": "#/definitions/powerShellMasConfig" }
       }
     },

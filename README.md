@@ -15,12 +15,12 @@ ipc_spec = load_openapi("ipc-bridge.openapi.json")
 ```
 
 ## Layout
-- `schemas/` — 5 canonical JSON Schema (Draft-07) contracts, mirrored in `src/auragrid_api/schemas/` (10 JSON Schemas bundled across repo and wheel package):
+- `schemas/` — 5 canonical JSON Schema (Draft-07) contracts, mirrored in `src/auragrid_api/schemas/` for wheel distribution:
   - `app.manifest.schema.json`
   - `service-descriptor.schema.json`
   - `catalog.schema.json`
   - `lease-collaboration.schema.json`
   - `ops-telemetry.schema.json`
-- `openapi/` — 2 OpenAPI 3.1 specifications (`ipc-bridge.openapi.json`, `aurasprout-management.openapi.json`), mirrored in `src/auragrid_api/openapi/`
+- `openapi/` — Canonical OpenAPI 3.1 specification (`ipc-bridge.openapi.json`), mirrored in `src/auragrid_api/openapi/`
 - `docs/` — `ipc-protocol.md`, `package-and-catalog-spec.md`, `collaborative-shared-processing.md`
-- `fixtures/wire_vectors/` — 7 golden JSON payload files (`app_manifest.json`, `service_descriptor.json`, `catalog_manifest.json`, `lease_collaboration_vectors.json`, `ipc_bridge_vectors.json`, `management_vectors.json`, `ops_telemetry_vectors.json`) verified by `tests/test_schemas_and_vectors.py`
+- `fixtures/wire_vectors/` — 6 golden JSON payload files (`app_manifest.json`, `service_descriptor.json`, `catalog_manifest.json`, `lease_collaboration_vectors.json`, `ipc_bridge_vectors.json`, `ops_telemetry_vectors.json`) verified by `tests/test_schemas_and_vectors.py`

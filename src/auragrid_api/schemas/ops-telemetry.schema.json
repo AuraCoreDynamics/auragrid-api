@@ -6,7 +6,8 @@
   "oneOf": [
     { "$ref": "#/definitions/opsLogError" },
     { "$ref": "#/definitions/opsCrashReport" },
-    { "$ref": "#/definitions/opsPerfAnomaly" }
+    { "$ref": "#/definitions/opsPerfAnomaly" },
+    { "$ref": "#/definitions/opsSecurityAudit" }
   ],
   "definitions": {
     "opsTopic": {
@@ -17,7 +18,7 @@
         "ops.perf.anomaly",
         "ops.audit.security"
       ],
-      "description": "Canonical WAL event topics used for DevSecOps runtime telemetry over /cell/events/{topicId}."
+      "description": "Canonical WAL event topics used for DevSecOps runtime telemetry over /cell/events/{topicId} (ops.audit.security is reserved for security telemetry events)."
     },
     "triagePolicy": {
       "type": "string",
@@ -240,12 +241,67 @@
         }
       }
     },
+    "opsSecurityAudit": {
+      "type": "object",
+      "required": [
+        "topic",
+        "timestamp",
+        "provenance",
+        "severity",
+        "eventType",
+        "message",
+        "fingerprint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "topic": {
+          "type": "string",
+          "const": "ops.audit.security"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "provenance": {
+          "$ref": "#/definitions/opsProvenance"
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["critical", "high", "medium", "low", "info"]
+        },
+        "eventType": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cveId": {
+          "type": ["string", "null"]
+        },
+        "actor": {
+          "type": ["string", "null"]
+        },
+        "resource": {
+          "type": ["string", "null"]
+        },
+        "blocked": {
+          "type": "boolean"
+        },
+        "fingerprint": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "opsTelemetryPayload": {
       "description": "Discriminated union of canonical DevSecOps runtime telemetry payloads published over /cell/events/{topicId}.",
       "oneOf": [
         { "$ref": "#/definitions/opsLogError" },
         { "$ref": "#/definitions/opsCrashReport" },
-        { "$ref": "#/definitions/opsPerfAnomaly" }
+        { "$ref": "#/definitions/opsPerfAnomaly" },
+        { "$ref": "#/definitions/opsSecurityAudit" }
       ]
     }
   }

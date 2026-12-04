@@ -148,6 +148,7 @@ def test_ops_telemetry_schema_definitions_and_vectors() -> None:
         "opsLogError",
         "opsCrashReport",
         "opsPerfAnomaly",
+        "opsSecurityAudit",
         "opsTelemetryPayload",
     }
     assert expected_defs.issubset(set(defs))
@@ -172,7 +173,7 @@ def test_ops_telemetry_schema_definitions_and_vectors() -> None:
     ops_vectors = auragrid_api.load_wire_vector("ops_telemetry_vectors.json")
     root_validator = Draft7Validator(ops_schema, format_checker=FormatChecker())
 
-    for def_name in ("opsLogError", "opsCrashReport", "opsPerfAnomaly"):
+    for def_name in ("opsLogError", "opsCrashReport", "opsPerfAnomaly", "opsSecurityAudit"):
         valid_cases = ops_vectors["valid"][def_name]
         assert valid_cases, f"Expected valid cases for {def_name}"
         for payload in valid_cases:
@@ -238,9 +239,8 @@ def test_openapi_specs_have_zero_unresolved_refs() -> None:
     """Validate OpenAPI 3.1 specs exist, parse cleanly, and have 0 broken $refs."""
     expected_specs = {
         "ipc-bridge.openapi.json",
-        "aurasprout-management.openapi.json",
     }
-    assert expected_specs.issubset(set(auragrid_api.list_openapi_specs()))
+    assert set(auragrid_api.list_openapi_specs()) == expected_specs
 
     for spec_name in expected_specs:
         spec_path = auragrid_api.get_openapi_path(spec_name)
@@ -306,16 +306,52 @@ def test_all_wire_vectors_match_schemas() -> None:
 
     ops_schema = auragrid_api.load_schema("ops-telemetry.schema.json")
     ops_vectors = auragrid_api.load_wire_vector("ops_telemetry_vectors.json")
-    for def_name in ("opsLogError", "opsCrashReport", "opsPerfAnomaly"):
+    for def_name in ("opsLogError", "opsCrashReport", "opsPerfAnomaly", "opsSecurityAudit"):
         for payload in ops_vectors["valid"][def_name]:
             _validate_against_definition(ops_schema, def_name, payload, section="definitions")
+
+    expected_vectors = {
+        "app_manifest.json",
+        "service_descriptor.json",
+        "catalog_manifest.json",
+        "lease_collaboration_vectors.json",
+        "ipc_bridge_vectors.json",
+        "ops_telemetry_vectors.json",
+    }
+    assert set(auragrid_api.list_wire_vectors()) == expected_vectors
+
+    with pytest.raises(ValueError):
+        auragrid_api.get_schema_path("../secret.json")
 
     ipc_spec = auragrid_api.load_openapi("ipc-bridge.openapi.json")
     ipc_vectors = auragrid_api.load_wire_vector("ipc_bridge_vectors.json")
     for schema_name, payload in ipc_vectors.items():
         _validate_against_definition(ipc_spec, schema_name, payload, section="components/schemas")
 
-    mgmt_spec = auragrid_api.load_openapi("aurasprout-management.openapi.json")
-    mgmt_vectors = auragrid_api.load_wire_vector("management_vectors.json")
-    for schema_name, payload in mgmt_vectors.items():
-        _validate_against_definition(mgmt_spec, schema_name, payload, section="components/schemas")
+    app_manifest = auragrid_api.load_wire_vector("app_manifest.json")
+    csharp_variant = dict(app_manifest)
+    csharp_variant["services"] = [
+        {
+            "masId": "cs-service",
+            "displayName": "CSharp MAS",
+            "mode": "CellSingleton",
+            "runtime": "CSharp",
+            "cSharpConfig": {
+                "assemblyPath": "bin/Service.dll",
+                "typeName": "Aura.ServiceImpl",
+                "environment": {"ASPNETCORE_ENVIRONMENT": "Production"},
+            },
+        },
+        {
+            "masId": "py-csharp-style",
+            "displayName": "Python MAS CSharp Schema",
+            "mode": "LocalOnly",
+            "runtime": "Python",
+            "pythonConfig": {
+                "scriptPath": "worker.py",
+                "managedVenvName": "worker-env",
+                "requirementsFile": "requirements.txt",
+            },
+        },
+    ]
+    Draft7Validator(app_schema, format_checker=FormatChecker()).validate(csharp_variant)

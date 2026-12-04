@@ -85,7 +85,7 @@
         "name": { "type": "string", "minLength": 1 },
         "displayName": { "type": "string", "minLength": 1 },
         "description": { "type": "string" },
-        "websiteUrl": { "type": "string" },
+        "websiteUrl": { "type": "string", "format": "uri" },
         "repositoryUrl": { "type": "string" },
         "latestVersion": { "type": "string", "minLength": 1 },
         "channel": { "$ref": "#/definitions/releaseChannel" },

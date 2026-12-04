@@ -25,7 +25,7 @@ In **AuraSprout**, multi-user/multi-node coordination uses the exact same three 
 
 ## 3. Human-in-the-Loop Deconfliction (`LeaseConflictDto`)
 
-When a lease renewal or batch commit detects a conflict (`stale fencing token` or divergent remote holder), `AuraSprout` surfaces a `LeaseConflictDto` via both `/cell/collaboration/conflicts` (IPC) and `/api/v1/conflicts` (Management UI/CLI) with explicit user resolutions:
+When a lease renewal or batch commit detects a conflict (`stale fencing token` or divergent remote holder), `AuraSprout` surfaces a `LeaseConflictDto` via both `/cell/collaboration/conflicts` (`ipc-bridge.openapi.json`) and `/api/v1/conflicts` (AuraSprout Management UI/CLI in `aurasprout`'s `openapi.json`) with explicit user resolutions:
 
 - **`DiscardLocalAndSync`**: Discard staged local edits and synchronize with the remote holder's checkpoint.
 - **`KeepLocalAndStageMerge`**: Move local work to `.sprout/staging/` for manual review/merge and release contested lock.

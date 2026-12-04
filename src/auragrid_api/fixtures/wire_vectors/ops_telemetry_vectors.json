@@ -142,6 +142,27 @@
         "fingerprint": "sha256:perf-rss-batch-worker"
       }
     ],
+    "opsSecurityAudit": [
+      {
+        "topic": "ops.audit.security",
+        "timestamp": "2026-11-24T19:04:00Z",
+        "provenance": {
+          "appId": "aurarouter-sample",
+          "masId": "model-coordinator",
+          "version": "1.2.0",
+          "nodeId": "sprout-workstation-01",
+          "runtimeTier": "aurasprout"
+        },
+        "severity": "high",
+        "eventType": "cve_detected",
+        "message": "Detected vulnerable transitive package during release preflight",
+        "cveId": "CVE-2026-0001",
+        "actor": "black-cve-scan",
+        "resource": "requirements.txt",
+        "blocked": true,
+        "fingerprint": "sha256:sec-cve-2026-0001"
+      }
+    ],
     "observabilityConfig": [
       {
         "slo": {
@@ -318,6 +339,23 @@
         "observedValue": 95.0,
         "operation": "infer",
         "fingerprint": "sha256:missing-slo-threshold"
+      }
+    ],
+    "opsSecurityAudit": [
+      {
+        "topic": "ops.audit.security",
+        "timestamp": "2026-11-24T19:04:00Z",
+        "provenance": {
+          "appId": "aurarouter-sample",
+          "masId": "model-coordinator",
+          "version": "1.2.0",
+          "nodeId": "node-01",
+          "runtimeTier": "auragrid"
+        },
+        "severity": "extreme",
+        "eventType": "cve_detected",
+        "message": "Invalid severity enum",
+        "fingerprint": "sha256:bad-sec-severity"
       }
     ],
     "observabilityConfig": [

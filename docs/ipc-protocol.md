@@ -11,11 +11,13 @@ Canonical wire contracts are defined in [`../openapi/ipc-bridge.openapi.json`](.
 ## Authentication & Environment Bootstrap
 
 1. **Token Delivery**:
-   - **StdIn Injection (preferred)**: Host sets `AURAGRID_IPC_STDIN_ENABLED=true` and writes the single-use/per-MAS IPC secret token followed by newline to the child's stdin. Empty stdin tokens MUST fall back cleanly to environment or unauthenticated local emulation only when explicitly enabled.
-   - **Header**: Clients send `X-AuraGrid-Ipc-Token: <token>` on every `/cell/*` request.
+   - **StdIn Injection (preferred)**: Host sets `AURAGRID_IPC_STDIN_ENABLED=true` (AuraGrid C# sets `1`; SDK accepts `1`/`true`) and writes three lines to the child's stdin: `IPC_TOKEN=<token>\n`, `FENCING_TOKEN=<fencing_token>\n`, and terminator `---\n` (matching `auragrid-py`). Empty stdin tokens fall back cleanly to environment variables or unauthenticated local emulation only when explicitly enabled.
+   - **Header**: Clients send `X-AuraGrid-Ipc-Token: <token>` on every `/cell/*` request (note: AuraGrid `IpcBridge` enforces `X-AuraGrid-IPC-Token` on all listener paths).
 2. **Bridge Coordinates**:
    - `AURAGRID_IPC_PORT` / `AURAGRID_LOCAL_URL`: Loopback base URL (e.g., `http://127.0.0.1:<port>`).
+   - `AURAGRID_IPC_TOKEN` / `AURAGRID_FENCING_TOKEN`: Optional environment fallbacks when stdin delivery is disabled (`AURAGRID_DISABLE_STDIN_IPC`).
    - `AURAGRID_MAS_ID`: Assigned MAS identifier.
+   - `AURAGRID_MAS_MODE`: Assigned `MasMode` (`LocalOnly`, `CellSingleton`, `Distributed`).
    - `AURAGRID_NODE_ID`: Node identifier injected by the host.
 
 ---
@@ -64,7 +66,7 @@ Canonical wire contracts are defined in [`../openapi/ipc-bridge.openapi.json`](.
 - `GET /cell/events/markers/{consumerId}/{topicId}` -> `WalMarker` (`sequenceNumber: null` when uncommitted)
 - `PUT /cell/events/markers/{consumerId}/{topicId}` (`{"sequenceNumber": <int>}`) -> `204`
 - `POST /cell/events/{topicId}` (`{"payload": "<base64>", "eventType": ...}`) -> `AuraEventDto`
-- `GET /cell/events/{topicId}?afterSequence=0&count=100` -> `{"events": [AuraEventDto, ...]}`
+- `GET /cell/events/{topicId}?afterSequence=0&count=100` (also accepts `after=0` alias) -> `{"events": [AuraEventDto, ...]}`
 
 ### Leases & Collaborative Shared Processing
 - `POST /cell/lease/acquire` -> `LeaseAcquisitionResult`
@@ -81,9 +83,16 @@ Canonical wire contracts are defined in [`../openapi/ipc-bridge.openapi.json`](.
 
 ### Service Registry & Port Registration
 - `GET /cell/registry/discover?serviceName=<name>` -> `{"endpoints": [ServiceEndpoint, ...]}`
-- `GET/POST /cell/registry/services`
-- `GET /cell/registry/services/{serviceName}`
+- `GET/POST /cell/registry/services` (AuraSprout extension)
+- `GET /cell/registry/services/{serviceName}` (AuraSprout extension)
 - `POST /cell/service-port` -> `{"registered": true, "serviceName": ..., "port": ...}`
+
+### Gossip & Chaos Fault Injection
+- `POST /cell/tattle` -> `{"filed": true}`
+- `GET /cell/chaos/status` -> `ChaosStatusResponse` (`{"gossipSuspended": bool, "storageFaultEnabled": bool, "faultedNodes": [...], "networkFaults": {...}}`)
+- `POST /cell/chaos/gossip?suspended=<bool>` -> `{"success": true, "suspended": bool}`
+- `POST /cell/chaos/network?nodeId=...&statusCode=...&latencyMs=...` -> `{"success": true, "nodeId": ..., "statusCode": ..., "latencyMs": ...}`
+- `POST /cell/chaos/storage?enabled=<bool>` -> `{"success": true, "enabled": bool}`
 
 ### Shared Storage & Fencing
 Matches `IpcRouteConstants.cs` / `CellApiHandler.cs` / `auragrid.storage_client`:

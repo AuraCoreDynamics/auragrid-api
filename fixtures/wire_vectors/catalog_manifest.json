@@ -2,11 +2,11 @@
   "catalogName": "AuraCore Community Catalog",
   "description": "Unified AuraSprout and AuraGrid application catalog",
   "version": "1.0.0",
-  "baseUrl": "http://127.0.0.1:7099",
+  "baseUrl": "http://127.0.0.1:8765/catalog",
   "updatedAt": "2026-11-12T10:00:00Z",
   "attachedSources": [
     {
-      "url": "http://127.0.0.1:7099",
+      "url": "http://127.0.0.1:8765/catalog",
       "label": "Local AuraSprout Catalog",
       "isDefault": true
     }
