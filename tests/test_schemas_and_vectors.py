@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-import sys
 from pathlib import Path
 from typing import Any
 
@@ -11,12 +10,10 @@ import jsonschema
 import pytest
 from jsonschema import Draft7Validator, FormatChecker
 
+import auragrid_api
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SRC_DIR = REPO_ROOT / "src"
-if str(SRC_DIR) not in sys.path:
-    sys.path.insert(0, str(SRC_DIR))
-
-import auragrid_api  # noqa: E402
 
 
 def _collect_refs(node: Any) -> list[str]:

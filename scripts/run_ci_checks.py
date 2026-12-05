@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Local CI verification script for auragrid-api.
 
@@ -28,7 +27,7 @@ def run_step(name: str, cmd: list[str]) -> bool:
     existing_addopts = env.get("PYTEST_ADDOPTS", "")
     if "-p no:napari" not in existing_addopts:
         env["PYTEST_ADDOPTS"] = f"{existing_addopts} -p no:napari".strip()
-    res = subprocess.run(cmd, cwd=str(REPO_ROOT), env=env)
+    res = subprocess.run(cmd, cwd=str(REPO_ROOT), env=env, check=False)
     if res.returncode != 0:
         print(f"\n[FAILED] Step '{name}' exited with code {res.returncode}")
         return False

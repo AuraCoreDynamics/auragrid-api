@@ -41,7 +41,7 @@ jobs:
     - uses: actions/checkout@v4
 
     - name: Run Trivy filesystem vulnerability scan
-      uses: aquasecurity/trivy-action@0.28.0
+      uses: aquasecurity/trivy-action@v0.36.0
       with:
         scan-type: fs
         scan-ref: .
@@ -84,4 +84,4 @@ jobs:
     - name: Verify clean-directory wheel import
       run: |
         pip install --force-reinstall dist/*.whl
-        python -c "import os; os.chdir('/tmp'); import auragrid_api; assert auragrid_api.get_schema_path('app.manifest.schema.json').is_file(); assert auragrid_api.load_openapi('ipc-bridge.openapi.json')['openapi'].startswith('3.'); assert 'vectors' in auragrid_api.load_wire_vector('ops_telemetry_vectors.json')"
+        python -c "import os; os.chdir('/tmp'); import auragrid_api; assert auragrid_api.get_schema_path('app.manifest.schema.json').is_file(); assert auragrid_api.load_openapi('ipc-bridge.openapi.json')['openapi'].startswith('3.'); assert 'valid' in auragrid_api.load_wire_vector('ops_telemetry_vectors.json')"
