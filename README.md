@@ -1,9 +1,9 @@
 # `auragrid-api`
 
-Canonical JSON Schema (Draft-07) contracts, OpenAPI 3.1 specifications, wire protocol documentation, and golden test vectors shared by:
-- **AuraGrid** (.NET 10)
-- **auragrid-py** (Python MAS SDK)
-- **AuraSprout** (User-Space App Distribution & Collaborative Runtime)
+Canonical JSON Schema (Draft-07) contracts, OpenAPI 3.1 specifications, wire protocol documentation, and golden test vectors shared across the AuraCore ecosystem:
+- **AuraGrid** (.NET 10) — Production federated grid runtime executing MAS, managing runtimes, cell health, SWIM membership, volunteering, leases, and governance.
+- **auragrid-py** (`auragrid`) — Python SDK for MAS-to-cell IPC (`GridContext`) and external AuraGrid telemetry/service inspection (`ManagementClient`).
+- **AuraSprout** (`aurasprout`) — `.apkg` packager, catalog/app-as-source distributor (used standalone and within AuraGrid), and off-grid single-machine `auragrid-api` runtime for single-user execution and rapid local development.
 
 ## Package API
 ```python
