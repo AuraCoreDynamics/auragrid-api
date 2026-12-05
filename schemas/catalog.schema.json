@@ -42,12 +42,31 @@
     },
     "appVersionEntry": {
       "type": "object",
-      "required": ["version", "releaseDate", "bundleFilename", "bundleSha256", "bundleSizeBytes"],
+      "required": ["version", "releaseDate"],
       "additionalProperties": false,
+      "anyOf": [
+        {
+          "required": ["bundleFilename", "bundleSha256", "bundleSizeBytes"]
+        },
+        {
+          "required": ["gitUrl"],
+          "properties": {
+            "sourceType": { "const": "git" }
+          }
+        }
+      ],
       "properties": {
         "version": { "type": "string", "minLength": 1 },
         "channel": { "$ref": "#/definitions/releaseChannel" },
         "releaseDate": { "type": "string", "format": "date-time" },
+        "sourceType": { "type": "string", "enum": ["apkg", "git"], "default": "apkg" },
+        "gitUrl": { "type": "string", "minLength": 1 },
+        "gitRef": { "type": ["string", "null"] },
+        "gitCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{7,64}$"
+        },
+        "gitSubdir": { "type": ["string", "null"] },
         "bundleFilename": { "type": "string", "minLength": 1 },
         "bundleUrl": { "type": "string" },
         "bundleSha256": {

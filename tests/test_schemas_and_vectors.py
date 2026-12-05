@@ -352,3 +352,57 @@ def test_all_wire_vectors_match_schemas() -> None:
         },
     ]
     Draft7Validator(app_schema, format_checker=FormatChecker()).validate(csharp_variant)
+
+
+def test_catalog_schema_supports_git_app_entries() -> None:
+    catalog_schema = auragrid_api.load_schema("catalog.schema.json")
+    validator = Draft7Validator(catalog_schema, format_checker=FormatChecker())
+    git_catalog = {
+        "catalogName": "AuraCore Public Apps",
+        "version": "1.0.0",
+        "updatedAt": "2026-12-05T12:00:00Z",
+        "apps": {
+            "sample-git-app": {
+                "appId": "sample-git-app",
+                "name": "sample-git-app",
+                "displayName": "Sample Git App",
+                "latestVersion": "0.1.0",
+                "channel": "stable",
+                "repositoryUrl": "https://github.com/AuraCoreDynamics/sample-git-app.git",
+                "versions": {
+                    "0.1.0": {
+                        "version": "0.1.0",
+                        "channel": "stable",
+                        "releaseDate": "2026-12-05T12:00:00Z",
+                        "sourceType": "git",
+                        "gitUrl": "https://github.com/AuraCoreDynamics/sample-git-app.git",
+                        "gitRef": "main",
+                        "gitCommitSha": "0123456789abcdef0123456789abcdef01234567",
+                    }
+                },
+            }
+        },
+    }
+    validator.validate(git_catalog)
+
+    invalid = {
+        "catalogName": "Broken",
+        "version": "1.0.0",
+        "updatedAt": "2026-12-05T12:00:00Z",
+        "apps": {
+            "bad-git": {
+                "appId": "bad-git",
+                "name": "bad-git",
+                "displayName": "Bad Git",
+                "latestVersion": "0.1.0",
+                "versions": {
+                    "0.1.0": {
+                        "version": "0.1.0",
+                        "releaseDate": "2026-12-05T12:00:00Z",
+                        "sourceType": "git",
+                    }
+                },
+            }
+        },
+    }
+    assert list(validator.iter_errors(invalid))
