@@ -57,16 +57,23 @@
       ],
       "properties": {
         "version": { "type": "string", "minLength": 1 },
+        "releaseId": { "type": ["string", "null"], "minLength": 1 },
         "channel": { "$ref": "#/definitions/releaseChannel" },
         "releaseDate": { "type": "string", "format": "date-time" },
         "sourceType": { "type": "string", "enum": ["apkg", "git"], "default": "apkg" },
+        "sourceFingerprint": {
+          "type": ["string", "null"],
+          "pattern": "^(sha256:[a-fA-F0-9]{64}|git:[a-fA-F0-9]{7,64})$"
+        },
         "gitUrl": { "type": "string", "minLength": 1 },
         "gitRef": { "type": ["string", "null"] },
+        "gitBranch": { "type": ["string", "null"] },
         "gitCommitSha": {
           "type": ["string", "null"],
           "pattern": "^[a-fA-F0-9]{7,64}$"
         },
         "gitSubdir": { "type": ["string", "null"] },
+        "provenance": { "$ref": "#/definitions/snapshotProvenance" },
         "bundleFilename": { "type": "string", "minLength": 1 },
         "bundleUrl": { "type": "string" },
         "bundleSha256": {
@@ -95,6 +102,78 @@
         }
       }
     },
+    "snapshotProvenance": {
+      "type": "object",
+      "description": "Immutable build/source provenance recorded when snapshotting a release or materializing a Git commit into a DDIL .apkg bundle.",
+      "additionalProperties": false,
+      "properties": {
+        "sourceType": { "type": "string", "enum": ["apkg", "git"] },
+        "gitUrl": { "type": ["string", "null"] },
+        "gitRef": { "type": ["string", "null"] },
+        "gitBranch": { "type": ["string", "null"] },
+        "gitCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{7,64}$"
+        },
+        "gitSubdir": { "type": ["string", "null"] },
+        "materializedAt": { "type": ["string", "null"], "format": "date-time" },
+        "expedited": { "type": "boolean", "default": false },
+        "expeditedReason": { "type": ["string", "null"] }
+      }
+    },
+    "catalogUpdateNotification": {
+      "type": "object",
+      "description": "Advisory notification emitted when upstream releases or sub-release commits diverge from the tracked catalog snapshot.",
+      "required": ["appId", "kind", "detectedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "appId": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]+$" },
+        "kind": { "type": "string", "enum": ["release", "sub-release-commit"] },
+        "channel": { "$ref": "#/definitions/releaseChannel" },
+        "currentVersion": { "type": ["string", "null"] },
+        "upstreamVersion": { "type": ["string", "null"] },
+        "currentReleaseId": { "type": ["string", "null"] },
+        "currentFingerprint": { "type": ["string", "null"] },
+        "upstreamFingerprint": { "type": ["string", "null"] },
+        "gitUrl": { "type": ["string", "null"] },
+        "gitBranch": { "type": ["string", "null"] },
+        "commitsAhead": { "type": ["integer", "null"], "minimum": 0 },
+        "detectedAt": { "type": "string", "format": "date-time" },
+        "autoPromotable": { "type": "boolean", "default": false }
+      }
+    },
+    "catalogSnapshotApprovedEvent": {
+      "type": "object",
+      "description": "Governance replication event published to 'system.catalog.snapshot.approved' for Cell-Singleton DDIL .apkg materialization.",
+      "required": ["appId", "version", "releaseId", "sourceType", "approvedAt"],
+      "additionalProperties": false,
+      "properties": {
+        "appId": { "type": "string", "pattern": "^[a-zA-Z0-9_.-]+$" },
+        "version": { "type": "string", "minLength": 1 },
+        "releaseId": { "type": "string", "minLength": 1 },
+        "channel": { "$ref": "#/definitions/releaseChannel" },
+        "track": { "type": ["string", "null"] },
+        "sourceType": { "type": "string", "enum": ["apkg", "git"] },
+        "sourceFingerprint": { "type": ["string", "null"] },
+        "gitUrl": { "type": ["string", "null"] },
+        "gitRef": { "type": ["string", "null"] },
+        "gitBranch": { "type": ["string", "null"] },
+        "gitCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{7,64}$"
+        },
+        "gitSubdir": { "type": ["string", "null"] },
+        "bundleUrl": { "type": ["string", "null"] },
+        "bundleSha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "approvedBy": { "type": ["string", "null"] },
+        "approvedAt": { "type": "string", "format": "date-time" },
+        "expedited": { "type": "boolean", "default": false },
+        "expeditedReason": { "type": ["string", "null"] }
+      }
+    },
     "catalogAppEntry": {
       "type": "object",
       "required": ["appId", "name", "displayName", "latestVersion", "versions"],
@@ -108,6 +187,11 @@
         "repositoryUrl": { "type": "string" },
         "latestVersion": { "type": "string", "minLength": 1 },
         "channel": { "$ref": "#/definitions/releaseChannel" },
+        "tracks": {
+          "type": "object",
+          "description": "Mutable channel and branch pointers (e.g. 'stable', 'canary', 'branch:feat-x') mapped to immutable snapshot keys in 'versions'.",
+          "additionalProperties": { "type": "string", "minLength": 1 }
+        },
         "manifestUri": { "type": ["string", "null"] },
         "isDefault": { "type": "boolean", "default": false },
         "tags": {

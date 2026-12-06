@@ -57,3 +57,13 @@ The catalog unifies static web portals (`catalog.json` + generated static HTML),
 
 Supported release channels: `stable`, `preview`, `canary`, `nightly`.
 Supported delta optimizations: `wheelhousePath` and `deltaFromVersion` for incremental offline upgrades.
+
+### Immutable Snapshots, Branch Provenance & Tracks
+
+Each key under `apps.<appId>.versions` represents an **immutable snapshot in time**:
+- **Snapshot Key & Display Version:** `version` holds the code-level SemVer string; optional `releaseId` identifies the snapshot key when disambiguating multiple branches or rebuilt `.apkg` artifacts sharing the same `version` (e.g., `1.0.0+feat-hotfix-a1b2c3d` or `1.0.0+e3b0c442`).
+- **Content Fingerprint:** Optional `sourceFingerprint` (`sha256:<64-hex>` for `.apkg`, `git:<7..64-hex>` for `git`), alongside optional `gitBranch`, `gitCommitSha`, and `provenance` (`snapshotProvenance`).
+- **Mutable Track Pointers:** Optional `tracks` (`Record<string, string>`) maps channels (`stable`, `preview`, `canary`, `nightly`) and optional branch tracks (`branch:<name>`) to immutable keys inside `versions`.
+- **Update Discovery & Governance Replication:**
+  - `catalogUpdateNotification` captures read-only upstream drift (`kind: "release" | "sub-release-commit"`, emitted on `system.catalog.updates` and `/api/catalog/updates`).
+  - `catalogSnapshotApprovedEvent` captures governance-approved promotions (replicated on `system.catalog.snapshot.approved`), including audited `expedited` + `expeditedReason` overrides, so each cell's `CellSingleton` materializer builds/caches `.apkg` bundles for DDIL-resilient local installation.
