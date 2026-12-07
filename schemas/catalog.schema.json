@@ -23,6 +23,11 @@
     "metadata": {
       "type": "object",
       "additionalProperties": { "type": "string" }
+    },
+    "custom": {
+      "type": "object",
+      "description": "Optional runtime- or distributor-specific extension metadata (e.g., AuraSprout Python MVenv sidecar references). Runtimes ignore unrecognized keys.",
+      "additionalProperties": true
     }
   },
   "definitions": {
@@ -99,6 +104,11 @@
         "metadata": {
           "type": "object",
           "additionalProperties": { "type": "string" }
+        },
+        "custom": {
+          "type": "object",
+          "description": "Optional runtime- or distributor-specific extension metadata.",
+          "additionalProperties": true
         }
       }
     },
@@ -207,6 +217,11 @@
         "metadata": {
           "type": "object",
           "additionalProperties": { "type": "string" }
+        },
+        "custom": {
+          "type": "object",
+          "description": "Optional runtime- or distributor-specific extension metadata.",
+          "additionalProperties": true
         }
       }
     }

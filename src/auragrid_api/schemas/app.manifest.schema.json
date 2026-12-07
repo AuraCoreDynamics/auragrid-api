@@ -62,7 +62,12 @@
       "items": { "$ref": "#/definitions/contractDependency" }
     },
     "distribution": { "$ref": "#/definitions/distributionConfig" },
-    "observability": { "$ref": "#/definitions/observabilityConfig" }
+    "observability": { "$ref": "#/definitions/observabilityConfig" },
+    "custom": {
+      "type": "object",
+      "description": "Optional runtime- or distributor-specific extension metadata. Runtimes ignore unrecognized keys.",
+      "additionalProperties": true
+    }
   },
   "definitions": {
     "masMode": {
@@ -313,6 +318,15 @@
         "tags": {
           "type": "array",
           "items": { "type": "string" }
+        },
+        "managedVenvName": {
+          "type": "string",
+          "description": "Optional preferred shared managed virtual environment name for Python distributions."
+        },
+        "custom": {
+          "type": "object",
+          "description": "Optional distributor-specific extension metadata.",
+          "additionalProperties": true
         }
       }
     },

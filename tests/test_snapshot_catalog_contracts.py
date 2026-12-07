@@ -147,3 +147,56 @@ def test_update_notification_and_snapshot_approval_event_schemas() -> None:
     }
     with pytest.raises(jsonschema.ValidationError):
         _validate_definition(catalog_schema, "appVersionEntry", bad_fingerprint)
+
+
+def test_custom_extension_section_supported_on_catalog_and_app_manifest() -> None:
+    catalog_schema = auragrid_api.load_schema("catalog.schema.json")
+    manifest_schema = auragrid_api.load_schema("app.manifest.schema.json")
+
+    jsonschema.Draft7Validator(catalog_schema).validate(
+        {
+            "catalogName": "AuraCore Catalog",
+            "version": "1.0.0",
+            "updatedAt": "2026-12-07T12:00:00Z",
+            "custom": {
+                "mvenvs": {
+                    "auracore-py312": {
+                        "specUri": "mvenvs/auracore-py312.yaml",
+                        "sha256": "a" * 64,
+                    }
+                }
+            },
+            "apps": {
+                "benchwarmer": {
+                    "appId": "benchwarmer",
+                    "name": "BenchWarmer",
+                    "displayName": "BenchWarmer",
+                    "latestVersion": "0.1.1",
+                    "custom": {"mvenv": "auracore-py312"},
+                    "versions": {
+                        "0.1.1": {
+                            "version": "0.1.1",
+                            "releaseDate": "2026-12-07T12:00:00Z",
+                            "sourceType": "git",
+                            "gitUrl": "https://github.com/AuraCoreDynamics/BenchWarmer.git",
+                            "custom": {"mvenv": "auracore-py312"},
+                        }
+                    },
+                }
+            },
+        }
+    )
+
+    jsonschema.Draft7Validator(manifest_schema).validate(
+        {
+            "appId": "benchwarmer",
+            "name": "BenchWarmer",
+            "version": "0.1.1",
+            "services": [],
+            "custom": {"pythonSidecar": True},
+            "distribution": {
+                "managedVenvName": "auracore-py312",
+                "custom": {"mvenv": "auracore-py312"},
+            },
+        }
+    )
