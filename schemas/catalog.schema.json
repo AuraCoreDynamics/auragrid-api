@@ -58,6 +58,12 @@
           "properties": {
             "sourceType": { "const": "git" }
           }
+        },
+        {
+          "required": ["distributionArtifacts"],
+          "properties": {
+            "distributionArtifacts": { "minItems": 1 }
+          }
         }
       ],
       "properties": {
@@ -101,6 +107,11 @@
           "items": { "type": "string" }
         },
         "changelog": { "type": "string" },
+        "distributionArtifacts": {
+          "type": "array",
+          "description": "Optional N-type distribution artifacts (e.g. .apkg, .zip, .exe, .msi, .tar.gz) available for this release.",
+          "items": { "$ref": "#/definitions/distributionArtifact" }
+        },
         "metadata": {
           "type": "object",
           "additionalProperties": { "type": "string" }
@@ -110,6 +121,26 @@
           "description": "Optional runtime- or distributor-specific extension metadata.",
           "additionalProperties": true
         }
+      }
+    },
+    "distributionArtifact": {
+      "type": "object",
+      "description": "Typed distribution artifact (e.g. apkg, zip, exe, msi, tar.gz) for a catalog release.",
+      "required": ["kind", "filename", "sha256", "sizeBytes"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "type": "string", "minLength": 1 },
+        "filename": { "type": "string", "minLength": 1 },
+        "url": { "type": "string" },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "sizeBytes": { "type": "integer", "minimum": 0 },
+        "platform": { "type": "string" },
+        "arch": { "type": "string" },
+        "label": { "type": "string" },
+        "primary": { "type": "boolean", "default": false }
       }
     },
     "snapshotProvenance": {

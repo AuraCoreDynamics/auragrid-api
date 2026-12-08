@@ -196,7 +196,58 @@ def test_custom_extension_section_supported_on_catalog_and_app_manifest() -> Non
             "custom": {"pythonSidecar": True},
             "distribution": {
                 "managedVenvName": "auracore-py312",
+                "artifactTargets": ["apkg", "zip", "exe", "msi"],
                 "custom": {"mvenv": "auracore-py312"},
+            },
+        }
+    )
+
+    jsonschema.Draft7Validator(catalog_schema).validate(
+        {
+            "catalogName": "Multi-Artifact Catalog",
+            "version": "1.0.0",
+            "updatedAt": "2026-12-07T12:00:00Z",
+            "apps": {
+                "aurasprout": {
+                    "appId": "aurasprout",
+                    "name": "AuraSprout",
+                    "displayName": "AuraSprout",
+                    "latestVersion": "0.2.4",
+                    "versions": {
+                        "0.2.4": {
+                            "version": "0.2.4",
+                            "releaseDate": "2026-12-07T12:00:00Z",
+                            "distributionArtifacts": [
+                                {
+                                    "kind": "apkg",
+                                    "filename": "apps/aurasprout/aurasprout-0.2.4.apkg",
+                                    "sha256": "b" * 64,
+                                    "sizeBytes": 1024,
+                                    "primary": True,
+                                },
+                                {
+                                    "kind": "exe",
+                                    "filename": "installers/aurasprout-0.2.4-installer.exe",
+                                    "url": "installers/aurasprout-0.2.4-installer.exe",
+                                    "sha256": "c" * 64,
+                                    "sizeBytes": 2048,
+                                    "platform": "windows",
+                                    "arch": "x64",
+                                    "label": "Windows Installer (.exe)",
+                                },
+                                {
+                                    "kind": "msi",
+                                    "filename": "installers/aurasprout-0.2.4-installer.msi",
+                                    "url": "installers/aurasprout-0.2.4-installer.msi",
+                                    "sha256": "d" * 64,
+                                    "sizeBytes": 4096,
+                                    "platform": "windows",
+                                    "label": "Windows MSI (.msi)",
+                                },
+                            ],
+                        }
+                    },
+                }
             },
         }
     )

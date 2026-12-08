@@ -319,6 +319,11 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "artifactTargets": {
+          "type": "array",
+          "description": "Optional list of distribution artifact formats produced for this application (e.g. ['apkg', 'zip', 'exe', 'msi']).",
+          "items": { "type": "string", "minLength": 1 }
+        },
         "managedVenvName": {
           "type": "string",
           "description": "Optional preferred shared managed virtual environment name for Python distributions."

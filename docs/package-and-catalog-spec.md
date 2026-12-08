@@ -68,7 +68,8 @@ Each key under `apps.<appId>.versions` represents an **immutable snapshot in tim
   - `catalogUpdateNotification` captures read-only upstream drift (`kind: "release" | "sub-release-commit"`, emitted on `system.catalog.updates` and `/api/catalog/updates`).
   - `catalogSnapshotApprovedEvent` captures governance-approved promotions (replicated on `system.catalog.snapshot.approved`), including audited `expedited` + `expeditedReason` overrides, so each cell's `CellSingleton` materializer builds/caches `.apkg` bundles for DDIL-resilient local installation.
 
-## Runtime & Distributor Extensions (`custom`)
+## Runtime & Distributor Extensions (`custom`) & N-Type Artifacts
 - `CatalogManifest`, `catalogAppEntry`, `appVersionEntry`, `AppManifest`, and `distributionConfig` each allow an optional language-agnostic `custom` object (`additionalProperties: true`).
 - Runtimes and distributors (such as AuraSprout's Python MVenv sidecar profile convention under `custom.mvenvs` and `mvenvs/<name>.yaml`) can store structured extension metadata and sidecar references without polluting core `auragrid-api` contracts with language-specific rules.
 - Runtimes that do not recognize a `custom` key safely ignore it.
+- Applications can declare `distribution.artifactTargets` (e.g. `["apkg", "zip", "exe", "msi"]`), and catalog releases can publish N typed `distributionArtifacts` entries (`kind`, `filename`, `url`, `sha256`, `sizeBytes`, `platform`, `arch`, `label`, `primary`) alongside or instead of a single `.apkg` bundle.
