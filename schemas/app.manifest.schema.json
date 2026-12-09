@@ -328,6 +328,15 @@
           "type": "string",
           "description": "Optional preferred shared managed virtual environment name for Python distributions."
         },
+        "compatibleMvenvs": {
+          "type": "array",
+          "description": "Optional list of shared managed virtual environments compatible with this application.",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "mvenvVersion": {
+          "type": "string",
+          "description": "Optional minimum or target shared managed virtual environment profile version."
+        },
         "custom": {
           "type": "object",
           "description": "Optional distributor-specific extension metadata.",
