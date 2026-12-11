@@ -711,6 +711,31 @@
         }
       }
     },
+    "/cell/storage/app-base-path": {
+      "get": {
+        "summary": "Resolve grid base path and app-level storage base path",
+        "parameters": [
+          { "name": "appId", "in": "query", "required": false, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resolved grid and app base paths",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AppBasePathResponse" } } }
+          }
+        }
+      }
+    },
+    "/cell/apps": {
+      "get": {
+        "summary": "List deployed and deployable applications known to the cell or host",
+        "responses": {
+          "200": {
+            "description": "Discovered applications",
+            "content": { "application/json": { "schema": { "$ref": "#/components/schemas/CellAppsResponse" } } }
+          }
+        }
+      }
+    },
     "/cell/tattle": {
       "post": {
         "summary": "Report a peer MAS failure telemetry tattle",
@@ -1328,6 +1353,37 @@
         "required": ["files"],
         "properties": {
           "files": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "AppBasePathResponse": {
+        "type": "object",
+        "required": ["gridBasePath", "appsRoot"],
+        "properties": {
+          "gridBasePath": { "type": "string" },
+          "appsRoot": { "type": "string" },
+          "appId": { "type": ["string", "null"] },
+          "appBasePath": { "type": ["string", "null"] }
+        }
+      },
+      "CellAppEntry": {
+        "type": "object",
+        "required": ["appId", "deploymentState"],
+        "properties": {
+          "appId": { "type": "string" },
+          "name": { "type": ["string", "null"] },
+          "version": { "type": ["string", "null"] },
+          "repositoryUrl": { "type": ["string", "null"] },
+          "sourcePath": { "type": ["string", "null"] },
+          "installPath": { "type": ["string", "null"] },
+          "deploymentState": { "type": "string", "enum": ["deployed", "deployable"] },
+          "services": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+        }
+      },
+      "CellAppsResponse": {
+        "type": "object",
+        "required": ["apps"],
+        "properties": {
+          "apps": { "type": "array", "items": { "$ref": "#/components/schemas/CellAppEntry" } }
         }
       },
       "TattleRequest": {
