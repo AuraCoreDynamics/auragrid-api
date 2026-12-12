@@ -61,6 +61,11 @@
       "type": "array",
       "items": { "$ref": "#/definitions/contractDependency" }
     },
+    "exclusions": {
+      "type": "array",
+      "description": "Optional app IDs excluded from intra-Python contract composition when this app is composed.",
+      "items": { "type": "string", "minLength": 1 }
+    },
     "distribution": { "$ref": "#/definitions/distributionConfig" },
     "observability": { "$ref": "#/definitions/observabilityConfig" },
     "custom": {
