@@ -1,0 +1,43 @@
+{% set name = "auragrid-api" %}
+{% set version = "4.4.0" %}
+
+package:
+  name: {{ name|lower }}
+  version: {{ version }}
+
+source:
+  path: ..
+
+build:
+  number: 0
+  noarch: python
+  script: {{ PYTHON }} -m pip install . --no-deps --no-build-isolation -vv
+
+requirements:
+  host:
+    - python >=3.10
+    - pip
+    - setuptools >=68.0
+    - wheel
+  run:
+    - python >=3.10
+
+test:
+  imports:
+    - auragrid_api
+  requires:
+    - pip
+  commands:
+    - pip check
+
+about:
+  home: https://github.com/AuraCoreDynamics/auragrid-api
+  license: MIT
+  license_family: MIT
+  license_file: LICENSE
+  summary: Canonical wire contracts, JSON Schemas, OpenAPI 3.1 specifications, protocol docs, and golden test vectors for the AuraCore ecosystem
+  dev_url: https://github.com/AuraCoreDynamics/auragrid-api
+
+extra:
+  recipe-maintainers:
+    - auracoredynamics
