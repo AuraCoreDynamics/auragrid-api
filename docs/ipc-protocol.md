@@ -46,6 +46,20 @@ Canonical wire contracts are defined in [`../openapi/ipc-bridge.openapi.json`](.
 - `PUT /cell/config/{key}` -> `{"value": ...}` -> `204`
 - `DELETE /cell/config/{key}` -> `{"removed": true}` or `404`
 
+### Cell Secrets
+Authenticated with `X-AuraGrid-IPC-Token` (same header as all `/cell/*` routes). Hosts MUST never include plaintext secret values in list or `PUT` responses.
+- `GET /cell/secrets` -> `[SecretMetadata, ...]` (`[{"name", "updatedAt", "version"}]`; metadata ONLY, never values)
+- `GET /cell/secrets/{name}` -> `SecretValueResponse` (`{"name", "value", "updatedAt", "version"}`) or `404` if missing
+- `PUT /cell/secrets/{name}` -> `{"value": "..."}` -> `200`/`201` with `SecretMetadata` (never echoes plaintext value)
+- `DELETE /cell/secrets/{name}` -> `200` (`{"removed": true}`) or `204`, or `404` if missing
+
+MAS definitions can declare logical secret names under `services[].requiredSecrets` so the host runtime knows which secrets must be available via `/cell/secrets/{name}`.
+
+### Python `pythonConfig.serviceClass` Host-Proxy Contract
+- `services[].pythonConfig.serviceClass` is an optional declarative entrypoint in `'module.path:ClassName'` format (`^[a-zA-Z0-9_.]+:[a-zA-Z_][a-zA-Z0-9_]*$`), the Python equivalent of `csharpMasConfig.typeName`.
+- When specified, the environment's Python proxy worker imports the module, instantiates the declared class, and hosts it over the standard loopback IPC bridge (`AURAGRID_IPC_PORT` / `AURAGRID_LOCAL_URL`, stdin/header token delivery, and `/cell/service-port` registration).
+- `scriptPath` and `arguments` remain fully supported and unchanged for backward compatibility with existing manifests.
+
 ### Cell Membership
 - `GET /cell/local-node` -> `CellMember`
 - `GET /cell/members?includeUnhealthy=false` -> `[CellMember, ...]` or `{"members": [...]}`

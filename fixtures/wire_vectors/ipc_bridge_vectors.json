@@ -23,6 +23,20 @@
       "lastModified": "2026-11-12T10:00:00Z"
     }
   },
+  "SecretMetadata": {
+    "name": "service.api-token",
+    "updatedAt": "2026-12-23T09:50:00Z",
+    "version": 1
+  },
+  "SecretValueRequest": {
+    "value": "example-secret-value"
+  },
+  "SecretValueResponse": {
+    "name": "service.api-token",
+    "value": "example-secret-value",
+    "updatedAt": "2026-12-23T09:50:00Z",
+    "version": 1
+  },
   "CellMember": {
     "nodeId": "node-alpha",
     "hostName": "workstation-01",
