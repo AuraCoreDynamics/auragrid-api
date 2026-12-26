@@ -275,6 +275,11 @@
           "items": { "type": "string", "minLength": 1 },
           "description": "Logical secret names the runtime must make available to this MAS via the host secret store."
         },
+        "optionalSecrets": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "Logical secret names the MAS may read from the host secret store when populated; never blocks startup if unset."
+        },
         "appraisalThreshold": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
         "remoting": { "$ref": "#/definitions/remotingConfig" },
         "pythonConfig": { "$ref": "#/definitions/pythonMasConfig" },
