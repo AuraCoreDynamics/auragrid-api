@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.5.0
+- Added `optionalSecrets`, `requiredSecrets`, `/cell/secrets`, `pythonConfig.serviceClass`, and registry register/unregister contracts.
+- Added `/cell/storage/app-base-path` and `/cell/apps` IPC bridge endpoints.
+- Added `exclusions`, `compatibleMvenvs`, `mvenvVersion`, `distributionArtifacts`, `artifactTargets`, `custom` extension object, and `managedVenvName` to `app.manifest.schema.json`.
+- Added immutable snapshot, provenance, tracks, update notification, approval event, and git source distribution contracts.
+- Added conda recipe metadata and build workflow.
+
 ## 4.4.0
 - Aligned schema/vector validation, packaging, and CI verification gates across `auragrid-api`, `aurasprout`, `auraseed`, and `auracode`.
 - Bumped `ipc-bridge.openapi.json` and `ipc_bridge_vectors.json` contract versions in lockstep with package metadata (`pyproject.toml` and `auragrid_api.__version__`).
