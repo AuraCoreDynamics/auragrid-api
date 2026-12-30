@@ -58,6 +58,14 @@
       "entryCommand": "python -m aurarouter.ui"
     }
   ],
+  "cliEntryPoints": [
+    {
+      "name": "aurarouter",
+      "description": "AuraRouter CLI",
+      "context": "Python",
+      "entryCommand": "aurarouter.cli:main"
+    }
+  ],
   "distribution": {
     "channels": ["stable", "preview"],
     "wheelhousePath": "wheels/",

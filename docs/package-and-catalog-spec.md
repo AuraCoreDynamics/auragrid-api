@@ -73,3 +73,32 @@ Each key under `apps.<appId>.versions` represents an **immutable snapshot in tim
 - Runtimes and distributors (such as AuraSprout's Python MVenv sidecar profile convention under `custom.mvenvs` and `mvenvs/<name>.yaml`) can store structured extension metadata and sidecar references without polluting core `auragrid-api` contracts with language-specific rules.
 - Runtimes that do not recognize a `custom` key safely ignore it.
 - Applications can declare `distribution.artifactTargets` (e.g. `["apkg", "zip", "exe", "msi"]`), and catalog releases can publish N typed `distributionArtifacts` entries (`kind`, `filename`, `url`, `sha256`, `sizeBytes`, `platform`, `arch`, `label`, `primary`) alongside or instead of a single `.apkg` bundle.
+
+---
+
+## 4. Explicit CLI Entrypoint Registration (`cliEntryPoints`)
+
+Applications can declare optional top-level `cliEntryPoints` alongside `guiEntryPoints` in `app.manifest.json` so runtimes such as AuraSprout register clean command shims onto the user-space `bin` directory on `PATH` at install time (and remove them on uninstall) without relying on Python `project.scripts`:
+
+```json
+"cliEntryPoints": [
+  {
+    "name": "auracode",
+    "context": "Python",
+    "entryCommand": "-m auracode.cli",
+    "description": "AuraCode AI coding assistant CLI"
+  },
+  {
+    "name": "aurarouter",
+    "context": "Python",
+    "entryCommand": "aurarouter.cli:main",
+    "description": "AuraRouter multi-model MCP routing CLI"
+  }
+]
+```
+
+Fields:
+- `name` (required): Shim command name matching `^[a-zA-Z0-9][a-zA-Z0-9_.-]*$`.
+- `context` (required): Execution runtime enum (`Python`, `Container`, `CSharp`, `PowerShell`, `Wasm`, `WrappedTask`).
+- `entryCommand` (required): For `Python`, supports module mode (`-m pkg.cli`), callable mode (`pkg.cli:main`), or a relative script path (`scripts/tool.py`).
+- `description` (optional): Human-readable summary.

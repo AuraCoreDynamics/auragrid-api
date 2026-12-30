@@ -53,6 +53,11 @@
       "description": "Desktop/GUI entrypoints for interactive user execution.",
       "items": { "$ref": "#/definitions/guiEntryPoint" }
     },
+    "cliEntryPoints": {
+      "type": "array",
+      "description": "Command-line entrypoints registered into the user-space bin directory on PATH at install time.",
+      "items": { "$ref": "#/definitions/cliEntryPoint" }
+    },
     "providesContracts": {
       "type": "array",
       "items": { "$ref": "#/definitions/providedContract" }
@@ -130,6 +135,26 @@
         "iconPath": { "type": "string" },
         "context": { "$ref": "#/definitions/executionRuntime" },
         "entryCommand": { "type": "string", "minLength": 1 }
+      }
+    },
+    "cliEntryPoint": {
+      "type": "object",
+      "required": ["name", "context", "entryCommand"],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "description": "Command shim name registered on PATH (e.g., 'auracode', 'black', 'aurarouter')."
+        },
+        "description": { "type": "string" },
+        "context": { "$ref": "#/definitions/executionRuntime" },
+        "entryCommand": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Execution specification such as '-m pkg.cli', 'pkg.cli:main', or a relative script path."
+        }
       }
     },
     "providedContract": {
