@@ -173,7 +173,8 @@
       "properties": {
         "contractId": { "type": "string", "minLength": 1 },
         "version": { "type": "string", "minLength": 1 },
-        "preferredImplementationAppId": { "type": "string" }
+        "preferredImplementationAppId": { "type": "string" },
+        "optional": { "type": "boolean", "default": false }
       }
     },
     "remotingConfig": {

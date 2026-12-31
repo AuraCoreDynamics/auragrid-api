@@ -102,3 +102,24 @@ Fields:
 - `context` (required): Execution runtime enum (`Python`, `Container`, `CSharp`, `PowerShell`, `Wasm`, `WrappedTask`).
 - `entryCommand` (required): For `Python`, supports module mode (`-m pkg.cli`), callable mode (`pkg.cli:main`), or a relative script path (`scripts/tool.py`).
 - `description` (optional): Human-readable summary.
+
+---
+
+## 5. Optional Contract Dependencies (`dependencies[].optional`)
+
+In `app.manifest.json`, each entry in `dependencies` (`contractDependency`) may set `"optional": true` (default `false`):
+
+```json
+"dependencies": [
+  {
+    "contractId": "auracore.router",
+    "version": ">=0.7.0",
+    "preferredImplementationAppId": "aurarouter",
+    "optional": true
+  }
+]
+```
+
+- When `optional` is `false` (or omitted), the contract dependency is required; unresolved contracts fail resolution.
+- When `optional` is `true`, installers such as AuraSprout surface matching catalog apps as optional companion installs during pre-flight (or link already-installed compatible providers without re-installing via `pip`), and treat missing providers as non-blocking warnings.
+
